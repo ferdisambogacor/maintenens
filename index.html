@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0b0906" />
+<meta name="color-scheme" content="dark" />
+<title>503 · maintenance</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%230b0906' stroke='%23ffb454' stroke-width='6'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-family='monospace' font-size='42' font-weight='bold' fill='%23ffb454'%3E%26gt;_%3C/text%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #0b0906;
+    --amber: #ffb454;
+    --amber-bright: #ffd199;
+    --amber-dim: #8a6a3d;
+    --amber-faint: #2e2418;
+    --err: #ff6b5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { height: 100%; }
+  body {
+    height: 100dvh;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--amber);
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+    font-size: 15px;
+    line-height: 1.65;
+    overflow: hidden;
+    text-shadow: 0 0 8px rgba(255, 180, 84, 0.3);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @supports not (height: 100dvh) {
+    body { height: 100vh; min-height: 100vh; }
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.22) 2px,
+      rgba(0, 0, 0, 0.22) 3px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 50%,
+      rgba(0, 0, 0, 0.55) 100%
+    );
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  .wrap {
+    height: 100%;
+    padding: 28px 36px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 10;
+    animation: warmup 0.6s ease-out;
+  }
+
+  @keyframes warmup {
+    0%   { opacity: 0; filter: brightness(2); }
+    40%  { opacity: 1; filter: brightness(1.2); }
+    60%  { filter: brightness(0.95); }
+    100% { filter: brightness(1); opacity: 1; }
+  }
+
+  .hdr {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--amber-faint);
+    margin-bottom: 22px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--amber-dim);
+    text-transform: uppercase;
+  }
+
+  .hdr-left { display: flex; align-items: center; gap: 10px; }
+
+  .pip {
+    width: 7px;
+    height: 7px;
+    background: var(--amber-faint);
+    border-radius: 1px;
+  }
+  .pip.live {
+    background: var(--err);
+    box-shadow: 0 0 8px var(--err);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  .hdr-right { display: flex; align-items: center; gap: 8px; }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--err);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.25; }
+  }
+
+  .term {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--amber-faint) transparent;
+  }
+  .term::-webkit-scrollbar { width: 6px; }
+  .term::-webkit-scrollbar-track { background: transparent; }
+  .term::-webkit-scrollbar-thumb {
+    background: var(--amber-faint);
+    border-radius: 3px;
+  }
+  .term::-webkit-scrollbar-thumb:hover { background: var(--amber-dim); }
+
+  .line {
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 1.65em;
+    animation: linein 0.18s ease-out;
+  }
+
+  @keyframes linein {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .prompt { color: var(--amber-bright); }
+  .dim    { color: var(--amber-dim); }
+  .err    { color: var(--err); }
+
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1.05em;
+    background: var(--amber);
+    vertical-align: text-bottom;
+    margin-left: 3px;
+    box-shadow: 0 0 10px var(--amber);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    0%, 50%     { opacity: 1; }
+    50.01%, 100% { opacity: 0; }
+  }
+
+  .wa-link {
+    color: var(--amber-bright);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--amber-dim);
+    padding-bottom: 1px;
+    transition: color 0.2s, border-color 0.2s, text-shadow 0.2s;
+  }
+  .wa-link:hover {
+    color: #fff;
+    border-bottom-color: var(--amber);
+    text-shadow: 0 0 12px var(--amber);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 22px 26px; }
+    body, .term { font-size: 14px; }
+  }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 18px 20px; }
+    body, .term { font-size: 13px; }
+    .hdr { font-size: 10px; gap: 10px; }
+    .hdr-left { gap: 7px; }
+  }
+
+  @media (max-height: 480px) {
+    .wrap { padding: 12px 16px; }
+    .hdr { padding-bottom: 8px; margin-bottom: 12px; }
+    body, .term { font-size: 12.5px; line-height: 1.5; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wrap, .line, .status-dot, .pip.live, .cursor { animation: none !important; }
+    body::before { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sr-only">
+  Sabar wokk, lagi down server gw 24 jam. Tunggu aja ya. Butuh info penting? Chat WhatsApp aja.
+</div>
+
+<div class="wrap">
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="pip live"></div>
+      <div class="pip"></div>
+      <div class="pip"></div>
+      <span>tty1 · root@server</span>
+    </div>
+    <div class="hdr-right">
+      <span class="status-dot"></span>
+      <span>conn: refused</span>
+    </div>
+  </div>
+  <div class="term" id="term"></div>
+</div>
+
+<noscript>
+  <div style="position:fixed; inset:0; background:#0b0906; color:#ffb454; font-family:monospace; padding:3rem 1.5rem; font-size:15px; line-height:1.8; z-index:200; overflow:auto;">
+    <p style="margin-bottom:1rem;">$ systemctl status web-server</p>
+    <p style="color:#ff6b5a; margin-bottom:1rem;">● web-server.service — inactive (DOWN)</p>
+    <p style="margin-bottom:0.5rem;">Sabar wokk, lgi down server gw 24 jam.</p>
+    <p style="margin-bottom:1rem;">Tunggu aja ya.</p>
+    <p>Butuh info penting? Chat WhatsApp aja → <a href="https://wa.me/6281808374253" style="color:#ffd199;">wa.me/6281808374253</a></p>
+  </div>
+</noscript>
+
+<script data-cfasync="false">
+  const WA_NUMBER = '6281808374253';
+  const WA_PREFIX = 'Halo, mau nanya soal server yang lagi down';
+
+  const term     = document.getElementById('term');
+  const reduced  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep    = ms => reduced ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+
+  let cursor = null;
+
+  function makeCursor() {
+    const c = document.createElement('span');
+    c.className = 'cursor';
+    return c;
+  }
+
+  function scrollToBottom() {
+    requestAnimationFrame(() => {
+      term.scrollTop = term.scrollHeight;
+    });
+  }
+
+  function moveCursorToLast() {
+    if (cursor && cursor.parentNode) cursor.remove();
+    cursor = makeCursor();
+    const last = term.lastElementChild;
+    if (last) last.appendChild(cursor);
+    else term.appendChild(cursor);
+    scrollToBottom();
+  }
+
+  async function typeCmd(cmd) {
+    const line   = document.createElement('div');
+    line.className = 'line';
+    const prompt = document.createElement('span');
+    prompt.className = 'prompt';
+    prompt.textContent = '$ ';
+    const typed = document.createElement('span');
+    line.appendChild(prompt);
+    line.appendChild(typed);
+    term.appendChild(line);
+    moveCursorToLast();
+
+    for (let i = 0; i < cmd.length; i++) {
+      typed.textContent += cmd[i];
+      await sleep(32 + Math.random() * 48);
+    }
+    await sleep(180);
+  }
+
+  async function print(html, cls = '') {
+    const line = document.createElement('div');
+    line.className = 'line ' + cls;
+    line.innerHTML = html;
+    term.appendChild(line);
+    moveCursorToLast();
+    await sleep(55 + Math.random() * 45);
+    return line;
+  }
+
+  async function run() {
+    await sleep(600);
+
+    await typeCmd('systemctl status web-server');
+    await sleep(200);
+    await print('<span class="dim">●</span> web-server.service — production');
+    await print('<span class="dim">   Active:</span> <span class="err">inactive (DOWN)</span>');
+    await print('<span class="dim">   Reason:</span> scheduled maintenance');
+    await print('<span class="dim">   ETA:</span> ~24h');
+    await print('');
+    await sleep(350);
+
+    await typeCmd('cat /etc/motd');
+    await sleep(150);
+    await print('Sabar wokk, lgi down server gw 24 jam.');
+    await print('Tunggu aja ya.');
+    await print('');
+    await sleep(350);
+
+    await typeCmd('whatsapp --urgent');
+    await sleep(200);
+    await print('Butuh info penting? chat WhatsApp aja →', 'dim');
+    await sleep(180);
+
+    const waText = encodeURIComponent(WA_PREFIX);
+    const href   = `https://wa.me/${WA_NUMBER}?text=${waText}`;
+    await print(`<a href="${href}" target="_blank" rel="noopener" class="wa-link">wa.me/${WA_NUMBER}</a>`);
+    await sleep(400);
+
+    const finalLine = document.createElement('div');
+    finalLine.className = 'line';
+    finalLine.innerHTML = '<span class="prompt">$ </span>';
+    term.appendChild(finalLine);
+    moveCursorToLast();
+  }
+
+  run();
+</script>
+
+</body>
+</html>
